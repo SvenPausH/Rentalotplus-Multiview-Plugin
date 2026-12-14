@@ -1,0 +1,191 @@
+# Rentalot Plus Multi-View – Content-Plugin für Joomla
+
+Dieses Plugin bindet Ansichten der Ferienhaus-Komponente **Rentalot Plus** direkt in Joomla-Beiträge (und alle anderen Inhalte, die die Content-Plugins durchlaufen) ein: Belegungskalender, Preistabellen, Verfügbarkeitsprüfung, Anfrageformular, Objektbeschreibungen, Ausstattungsmerkmale, Karten u. v. m.
+
+Ursprünglich entwickelt von **Les Arbres Design** (deren Website ist nicht mehr verfügbar). Weiterentwickelt im Rahmen von [Rentalotplus](https://github.com/SvenPausH/Rentalotplus).
+
+---
+
+## Voraussetzungen
+
+| | |
+|---|---|
+| Joomla | 5.4 oder 6.x (ab Version 10.01) |
+| PHP | wie von der Joomla-Version gefordert (Joomla 6: PHP 8.3+) |
+| Komponente | [Rentalot Plus](https://github.com/SvenPausH/Rentalotplus) muss installiert sein |
+
+Das Plugin enthält selbst kaum Logik. Die eigentliche Darstellung erledigt die Komponente in
+`administrator/components/com_rentalotplus/helpers/article_plugin.php` (Klasse `LARP_article_plugin_helper`).
+Neue Funktionen der Komponente stehen deshalb meist ohne Plugin-Update zur Verfügung.
+
+## Installation
+
+1. Aktuelle ZIP-Datei unter [Releases](../../releases) herunterladen.
+2. In Joomla: *System → Erweiterungen installieren → Paketdatei hochladen*.
+3. Das Plugin wird bei der Erstinstallation automatisch aktiviert. Kontrolle unter *System → Erweiterungen verwalten → Plugins*, Suche nach „Rentalot“.
+
+**Update:** Neue Version einfach über die vorhandene installieren – Deinstallieren ist nicht nötig. Reihenfolge, Zugriffsebene und Aktivierung bleiben erhalten; überflüssige Dateien älterer Versionen entfernt Joomla automatisch.
+
+## Verwendung
+
+Im Beitragstext (Editor) einen Platzhalter einfügen:
+
+```
+{rentalot_plus view=daily unit_id=1}
+```
+
+Im Frontend wird der Platzhalter durch die gewählte Ansicht ersetzt. Mehrere Platzhalter pro Beitrag sind möglich.
+
+**Schreibweise**
+
+- Nach `{rentalot_plus` muss ein Leerzeichen folgen.
+- Parameter als `name=wert`, getrennt durch Leerzeichen.
+- Groß-/Kleinschreibung ist egal, Anführungszeichen werden ignoriert.
+- Das Plugin arbeitet nur im Frontend und nur auf HTML-Seiten.
+
+---
+
+## Ansichten (`view=`)
+
+| view | Darstellung |
+|---|---|
+| `classic` | **Standard.** Klassische Preis-/Verfügbarkeitstabelle |
+| `daily` | Belegungskalender mit einzelnen Tagen |
+| `block` | Blockansicht (Zeiträume / Wochen) |
+| `check` | Formular „Verfügbarkeit prüfen“ mit Datumsauswahl, Preisanzeige und Buttons |
+| `search` | Suchformular über alle Objekte (Datum, Personenzahl, suchbare Merkmale). **Nur einmal pro Seite** – weitere `search`-Aufrufe werden ignoriert |
+| `enquiry` | Vollständiges Anfrageformular (inkl. reCAPTCHA/hCaptcha, falls konfiguriert) |
+| `extras` | Liste der buchbaren Extras |
+| `unit` | Objekt mit Überschrift (Name, Personen, Merkmale) und langer Beschreibung |
+| `unit_name` | Nur der Objektname (als reiner Text, z. B. im Fließtext) |
+| `unit_short` | Kurzbeschreibung des Objekts |
+| `unit_long` | Lange Beschreibung des Objekts |
+| `unit_sleeps` | Maximale Personenzahl (Zahl) |
+| `unit_attrib_1` | Ausstattungsmerkmale als Icons (Standarddarstellung) |
+| `unit_attrib_2` | Liste (`<ul>`) der vorhandenen Merkmale mit Icon und Name |
+| `unit_attrib_3` | Liste aller Merkmale; vorhandene mit Klasse `rp_attrib_y`, fehlende mit `rp_attrib_n` |
+| `key` | Legende zum Belegungskalender |
+| `buttons` | Nur die Buttons „Anfragen“ / „Buchen“ |
+| `selectors` | Auswahlfelder für Objekt und Währung |
+| `map` | Karte (Google Maps oder Mapbox) für ein Objekt, mit `unit_id=all` für alle Objekte mit Koordinaten |
+| `nothing` | Entfernt den Platzhalter ohne Ausgabe (die Komponente läuft trotzdem, z. B. für Benachrichtigungen) |
+| `stop` | Entfernt den Platzhalter; alle **folgenden** Platzhalter auf der Seite werden nicht mehr verarbeitet |
+
+## Parameter
+
+| Parameter | Werte | Standard | Wirkt bei |
+|---|---|---|---|
+| `view` | siehe oben | `classic` | alle |
+| `unit_id` | Objekt-ID (Zahl); bei `map` auch `all` | aktuell gewähltes Objekt des Besuchers | alle objektbezogenen Ansichten |
+| `date_from` | siehe [Datumsangaben](#datumsangaben) | heute | `classic`, `daily`, `block` |
+| `date_to` | siehe [Datumsangaben](#datumsangaben) | unbegrenzt | `classic`, `daily`, `block` |
+| `heading` | `yes` / `no` | `yes` | `check`, `search`, `unit`, `extras` |
+| `show_selectors` | `yes` / `no` | `yes` | `classic`, `daily`, `block`, `check` |
+| `layout` | siehe unten | Konfiguration | `classic`, `daily`, `block` |
+| `max_months` | Zahl | Konfiguration | `daily` |
+| `show_key` | `yes` / `no` | Konfiguration | `daily` |
+| `show_prices` | `yes` / `no` | Konfiguration | `daily` |
+| `enquiry_link` | `yes` / `no` | Konfiguration | `classic`, `block` |
+| `book_link` | `yes` / `no` | Konfiguration | `classic`, `block` |
+| `enquiry_button` | `yes` / `no` | Konfiguration | `daily`, `check`, `buttons` |
+| `book_button` | `yes` / `no` | Konfiguration | `daily`, `check`, `buttons` |
+
+„Konfiguration“ bedeutet: Es gilt die Einstellung aus der Rentalot-Plus-Konfiguration. Die Parameter überschreiben sie nur für diesen einen Aufruf.
+
+Wird eine `unit_id` angegeben, entfällt die Objektauswahl in den Selektoren. Der Buchen-Button erscheint nur bei Objekten, die online buchbar sind.
+
+### Layouts (`layout=`)
+
+| Ansicht | Werte |
+|---|---|
+| `daily` | `full` (alle Monate), `condensed` (Monatsauswahl), `scroll` (Slider mit Scrollen), `slider-1` … `slider-5` (Slider mit 1–5 Monaten) |
+| `block` | `full`, `scroll` |
+| `classic` | `noarrive` (ohne Spalte „Anreise“), `nodepart` (ohne Spalte „Abreise“) |
+
+Der veraltete Parameter `num_columns` wird noch akzeptiert und intern auf `layout` umgesetzt.
+
+### Datumsangaben
+
+Feste Daten sind nicht möglich, nur relative Angaben:
+
+| Wert | `date_from` | `date_to` |
+|---|---|---|
+| `0` oder leer | heute | unbegrenzt |
+| `Y` | 1. Januar dieses Jahres | 31. Dezember dieses Jahres |
+| `Y+1` (bis `Y+9`) | 1. Januar in x Jahren | 31. Dezember in x Jahren |
+| `+6` | heute + 6 Monate | heute + 6 Monate |
+| `-3` | heute − 3 Monate | – (nicht möglich) |
+
+---
+
+## Beispiele
+
+Belegungskalender für Objekt 1 als Slider mit 3 Monaten, darunter das Anfrageformular:
+
+```
+{rentalot_plus view=daily unit_id=1 layout=slider-3}
+{rentalot_plus view=enquiry}
+```
+
+Preistabelle für das laufende Jahr ohne Auswahlfelder:
+
+```
+{rentalot_plus view=classic unit_id=1 date_from=Y date_to=Y show_selectors=no}
+```
+
+Objektname im Fließtext:
+
+```
+Willkommen im {rentalot_plus view=unit_name unit_id=1}! Platz für bis zu {rentalot_plus view=unit_sleeps unit_id=1} Personen.
+```
+
+Verfügbarkeitsprüfung nur mit Anfrage-Button:
+
+```
+{rentalot_plus view=check unit_id=1 book_button=no enquiry_button=yes}
+```
+
+Karte mit allen Objekten:
+
+```
+{rentalot_plus view=map unit_id=all}
+```
+
+---
+
+## Fehlermeldungen
+
+Fehler erscheinen fett an der Stelle des Platzhalters:
+
+| Meldung | Ursache |
+|---|---|
+| `Rentalot Plus component is not installed or is the wrong version` | Komponente fehlt oder `article_plugin.php` nicht vorhanden |
+| `the Rentalot Plus component installed is the wrong version` | Komponente zu alt (vor Version 9.00) |
+| `Failed to get config data` | Konfiguration der Komponente nicht lesbar |
+| `No Units found` | Keine veröffentlichten Objekte vorhanden |
+| `Unit X not found` | `unit_id` existiert nicht oder ist nicht veröffentlicht |
+| `Unsupported view: …` | Tippfehler beim `view`-Namen |
+| `Invalid unit_id=…` / `layout=…` / `max_months=…` | Ungültiger Parameterwert |
+| `Please enter a … API key` / `… map coordinates` | Karte: API-Schlüssel oder Koordinaten in der Konfiguration fehlen |
+
+Ist in der Komponente „Zugriff nur für registrierte Benutzer“ eingestellt, sehen Gäste statt der Ansicht einen Hinweis „keine Berechtigung“.
+
+Für die Fehlersuche kann in der Komponente die Trace-Funktion eingeschaltet werden – jeder Plugin-Aufruf wird dann mit allen Parametern protokolliert.
+
+---
+
+## Entwicklung & Releases
+
+Releases werden per GitHub-Workflow (`.github/workflows/build.yml`) erzeugt:
+
+```bash
+git tag v10.01
+git push origin v10.01
+```
+
+Der Workflow schreibt die Version aus dem Tag ins Manifest, baut die ZIP-Datei und erstellt das Release mit den Commit-Nachrichten seit dem letzten Tag als Changelog.
+
+## Lizenz
+
+GNU General Public License (GPL).
+Original © Les Arbres Design 2009–2023, Weiterentwicklung © SvenPausH.
