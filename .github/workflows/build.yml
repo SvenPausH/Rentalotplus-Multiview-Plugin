@@ -1,0 +1,85 @@
+name: Build & Release
+
+# Ausloeser: ein Tag wie v10.00, v10.01 ...
+# Die Version im Tag (ohne "v") wird ins Manifest geschrieben.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  MANIFEST: rentalot_plus.xml
+  PACKAGE: plg_content_rentalot_plus
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (mit kompletter Historie fuer den Changelog)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Version aus Tag bestimmen
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            # manueller Lauf ohne Tag: Version aus dem Manifest
+            VERSION="$(grep -oP '(?<=<version>)[^<]+' "$MANIFEST")"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
+
+      - name: Version ins Manifest schreiben
+        run: |
+          sed -i -E "s#<version>[^<]*</version>#<version>${{ steps.ver.outputs.version }}</version>#" "$MANIFEST"
+          grep '<version>' "$MANIFEST"
+
+      - name: ZIP bauen
+        run: |
+          ZIP="${PACKAGE}-${{ steps.ver.outputs.version }}.zip"
+          # alles packen, was zum Plugin gehoert - Repo-Verwaltung bleibt draussen
+          zip -r "$ZIP" . \
+            -x '.git/*' '.github/*' '.gitignore' '.gitattributes' \
+               'README*' 'LICENSE*' '*.patch' '*.zip'
+          unzip -l "$ZIP"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Changelog aus Commits erzeugen
+        run: |
+          PREV_TAG="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
+          {
+            if [[ -n "$PREV_TAG" ]]; then
+              echo "## Änderungen seit $PREV_TAG"
+              RANGE="$PREV_TAG..HEAD"
+            else
+              echo "## Änderungen"
+              RANGE="HEAD"
+            fi
+            echo
+            git log "$RANGE" --no-merges --pretty=format:'- %s (%h)'
+            echo
+          } > CHANGELOG_RELEASE.md
+          cat CHANGELOG_RELEASE.md
+
+      - name: Release erstellen
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$ZIP" \
+            --title "Rentalot Plus Multi-View $GITHUB_REF_NAME" \
+            --notes-file CHANGELOG_RELEASE.md
+
+      - name: ZIP als Artefakt (manueller Lauf)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE }}-${{ steps.ver.outputs.version }}
+          path: ${{ env.ZIP }}
