@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension version="3.1.1" type="plugin" group="content" method="upgrade">
+
+<name>Content - Rentalot Plus Multi-View</name>
+<creationDate>28 December 2023</creationDate>
+<author>Les Arbres Design</author>
+<copyright>Les Arbres Design 2010-2013</copyright>
+<license>GNU GPL</license>
+<authorUrl>https://www.lesarbresdesign.info</authorUrl>
+<version>10.00</version>
+<description>Rentalot Plus Multi-View Article Plugin</description>
+
+<files>
+	<filename plugin="rentalot_plus">rentalot_plus.php</filename>
+	<filename>install.sql</filename>
+</files>
+
+<install>
+    <sql>
+        <file driver="mysqli" charset="utf8">install.sql</file>
+    </sql>
+</install>
+
+<updateservers>
+    <server type="extension" priority="2" name="Rentalot Plus Article Plugin"><![CDATA[https://www.lesarbresdesign.info/jupdate?product=plg_rentalotplus]]></server>
+</updateservers>
+
+</extension>
