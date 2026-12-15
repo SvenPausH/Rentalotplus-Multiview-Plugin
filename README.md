@@ -50,6 +50,7 @@ Im Frontend wird der Platzhalter durch die gewählte Ansicht ersetzt. Mehrere Pl
 | view | Darstellung |
 |---|---|
 | `classic` | **Standard.** Klassische Preis-/Verfügbarkeitstabelle |
+| `prices` | Saison-Preistabelle: Saison, Zeitraum, Mindestnächte, Preis für den Mindestaufenthalt (optional inkl. Extras), Preis je weitere Nacht – siehe [Preistabelle](#preistabelle-viewprices) |
 | `daily` | Belegungskalender mit einzelnen Tagen |
 | `block` | Blockansicht (Zeiträume / Wochen) |
 | `check` | Formular „Verfügbarkeit prüfen“ mit Datumsauswahl, Preisanzeige und Buttons |
@@ -77,10 +78,10 @@ Im Frontend wird der Platzhalter durch die gewählte Ansicht ersetzt. Mehrere Pl
 |---|---|---|---|
 | `view` | siehe oben | `classic` | alle |
 | `unit_id` | Objekt-ID (Zahl); bei `map` auch `all` | aktuell gewähltes Objekt des Besuchers | alle objektbezogenen Ansichten |
-| `date_from` | siehe [Datumsangaben](#datumsangaben) | heute | `classic`, `daily`, `block` |
-| `date_to` | siehe [Datumsangaben](#datumsangaben) | unbegrenzt | `classic`, `daily`, `block` |
+| `date_from` | siehe [Datumsangaben](#datumsangaben) | heute | `classic`, `daily`, `block`, `prices` |
+| `date_to` | siehe [Datumsangaben](#datumsangaben) | unbegrenzt | `classic`, `daily`, `block`, `prices` |
 | `heading` | `yes` / `no` | `yes` | `check`, `search`, `unit`, `extras` |
-| `show_selectors` | `yes` / `no` | `yes` | `classic`, `daily`, `block`, `check` |
+| `show_selectors` | `yes` / `no` | `yes` | `classic`, `daily`, `block`, `check`, `prices` |
 | `layout` | siehe unten | Konfiguration | `classic`, `daily`, `block` |
 | `max_months` | Zahl | Konfiguration | `daily` |
 | `show_key` | `yes` / `no` | Konfiguration | `daily` |
@@ -89,6 +90,7 @@ Im Frontend wird der Platzhalter durch die gewählte Ansicht ersetzt. Mehrere Pl
 | `book_link` | `yes` / `no` | Konfiguration | `classic`, `block` |
 | `enquiry_button` | `yes` / `no` | Konfiguration | `daily`, `check`, `buttons` |
 | `book_button` | `yes` / `no` | Konfiguration | `daily`, `check`, `buttons` |
+| `extra_id` | Extra-ID, mehrere mit `+` verbunden (z. B. `5+7`) | – | `prices` |
 
 „Konfiguration“ bedeutet: Es gilt die Einstellung aus der Rentalot-Plus-Konfiguration. Die Parameter überschreiben sie nur für diesen einen Aufruf.
 
@@ -115,6 +117,22 @@ Feste Daten sind nicht möglich, nur relative Angaben:
 | `Y+1` (bis `Y+9`) | 1. Januar in x Jahren | 31. Dezember in x Jahren |
 | `+6` | heute + 6 Monate | heute + 6 Monate |
 | `-3` | heute − 3 Monate | – (nicht möglich) |
+
+### Preistabelle (`view=prices`)
+
+```
+{rentalot_plus view=prices unit_id=1 extra_id=5 show_selectors=no}
+```
+
+Die Tabelle wird bei jedem Seitenaufruf aus den Preisen der Komponente berechnet:
+
+- **Saison:** aufeinanderfolgende veröffentlichte Preistage mit gleichem Preis pro Nacht **und** gleichem Kommentar. Der Kommentar wird als Saisonname angezeigt. Ist bei keinem Preis ein Kommentar gesetzt, entfällt die Spalte. Tage ohne Preis (oder mit Preis 0) beenden eine Saison.
+- **Zeitraum:** erster gültiger Anreisetag bis letzte Nacht der Saison. Vergangene Tage werden nicht angezeigt. Eine Saison erscheint nur, solange ein Aufenthalt mit der Mindestnächtezahl noch komplett in die Saison passt. Beispiel: Saison bis 29.01., 3 Mindestnächte → letzte Anzeige am 27.01.
+- **Min. Nächte:** *Mindestbuchung (Tage)* des Objekts bzw. der abweichende Wert aus *Mindesttage, Höchsttage und Kaution für bestimmte Zeiträume*, passend zum angezeigten Anreisetag.
+- **Preis Mindestaufenthalt:** Preis pro Nacht × Mindestnächte + die mit `extra_id` angegebenen Extras (z. B. Endreinigung). Die Extras werden wie bei einer Buchung berechnet (bei Preisen pro Person für 1 Erwachsenen). Die Spaltenüberschrift lautet dann „inkl. *Name des Extras*“.
+- **Je weitere Nacht:** Preis pro Nacht der Saison.
+
+Preise werden in der vom Besucher gewählten Währung angezeigt. Die CSS-Klassen beginnen mit `rpp_`; die Tabelle trägt zusätzlich `rpc_table` und übernimmt damit das Aussehen der klassischen Tabelle.
 
 ---
 
