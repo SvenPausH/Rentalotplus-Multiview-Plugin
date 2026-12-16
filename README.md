@@ -93,6 +93,7 @@ Im Frontend wird der Platzhalter durch die gewählte Ansicht ersetzt. Mehrere Pl
 | `book_button` | `yes` / `no` | Konfiguration | `daily`, `check`, `buttons` |
 | `extra_id` | Extra-ID, mehrere mit `+` verbunden (z. B. `5+7`) | – | `prices` |
 | `table_class` | eigene CSS-Klasse der Tabelle (Buchstaben, Ziffern, `-`, `_`) | `rpc_table` | `prices` |
+| `heading_level` | `2` … `6` | `3` | `extras` (Ebene der Überschrift: `<h2>` … `<h6>`, damit die Überschriften der Seite in der richtigen Reihenfolge stehen) |
 
 „Konfiguration“ bedeutet: Es gilt die Einstellung aus der Rentalot-Plus-Konfiguration. Die Parameter überschreiben sie nur für diesen einen Aufruf.
 
