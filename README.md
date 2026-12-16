@@ -91,6 +91,7 @@ Im Frontend wird der Platzhalter durch die gewählte Ansicht ersetzt. Mehrere Pl
 | `enquiry_button` | `yes` / `no` | Konfiguration | `daily`, `check`, `buttons` |
 | `book_button` | `yes` / `no` | Konfiguration | `daily`, `check`, `buttons` |
 | `extra_id` | Extra-ID, mehrere mit `+` verbunden (z. B. `5+7`) | – | `prices` |
+| `table_class` | eigene CSS-Klasse der Tabelle (Buchstaben, Ziffern, `-`, `_`) | `rpc_table` | `prices` |
 
 „Konfiguration“ bedeutet: Es gilt die Einstellung aus der Rentalot-Plus-Konfiguration. Die Parameter überschreiben sie nur für diesen einen Aufruf.
 
@@ -128,11 +129,13 @@ Die Tabelle wird bei jedem Seitenaufruf aus den Preisen der Komponente berechnet
 
 - **Saison:** aufeinanderfolgende veröffentlichte Preistage mit gleichem Preis pro Nacht **und** gleichem Kommentar. Der Kommentar wird als Saisonname angezeigt. Ist bei keinem Preis ein Kommentar gesetzt, entfällt die Spalte. Tage ohne Preis (oder mit Preis 0) beenden eine Saison.
 - **Zeitraum:** erster gültiger Anreisetag bis letzte Nacht der Saison. Vergangene Tage werden nicht angezeigt. Eine Saison erscheint nur, solange ein Aufenthalt mit der Mindestnächtezahl noch komplett in die Saison passt. Beispiel: Saison bis 29.01., 3 Mindestnächte → letzte Anzeige am 27.01.
-- **Min. Nächte:** *Mindestbuchung (Tage)* des Objekts bzw. der abweichende Wert aus *Mindesttage, Höchsttage und Kaution für bestimmte Zeiträume*, passend zum angezeigten Anreisetag.
+- **Min. Nächte:** *Mindestbuchung (Tage)* des Objekts bzw. der abweichende Wert aus *Mindesttage, Höchsttage und Kaution für bestimmte Zeiträume*. Diese Zeiträume gelten jedes Jahr am gleichen Tag und Monat und passen deshalb oft nicht genau zur Saison; angezeigt wird der Wert, der für die meisten Anreisetage der Saison gilt (bei Gleichstand der größere).
 - **Preis Mindestaufenthalt:** Preis pro Nacht × Mindestnächte + die mit `extra_id` angegebenen Extras (z. B. Endreinigung). Die Extras werden wie bei einer Buchung berechnet (bei Preisen pro Person für 1 Erwachsenen). Die Spaltenüberschrift lautet dann „inkl. *Name des Extras*“.
 - **Je weitere Nacht:** Preis pro Nacht der Saison.
 
-Preise werden in der vom Besucher gewählten Währung angezeigt. Die CSS-Klassen beginnen mit `rpp_`; die Tabelle trägt zusätzlich `rpc_table` und übernimmt damit das Aussehen der klassischen Tabelle.
+Preise werden in der vom Besucher gewählten Währung und im Format der Währungseinstellungen angezeigt.
+
+**Aussehen:** Ohne `table_class` trägt die Tabelle die Klasse `rpc_table` und sieht aus wie die klassische Tabelle. Mit `table_class=meine-klasse` wird stattdessen diese Klasse gesetzt, z. B. die Klasse einer bereits vorhandenen, von Hand gepflegten Tabelle im Template-CSS. Die Tabelle steckt in `div.table-responsive`, jede Zelle hat ein `data-label` mit ihrer Spaltenüberschrift (für eine Kartenansicht auf dem Handy), die eigenen Klassen beginnen mit `rpp_`. Die Spaltenüberschriften lassen sich über Joomla-Sprachoverrides ändern (`COM_RENTALOTPLUS_PRICES_…`).
 
 ---
 
