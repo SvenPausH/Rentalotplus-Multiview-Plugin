@@ -42,6 +42,7 @@ Im Frontend wird der Platzhalter durch die gewählte Ansicht ersetzt. Mehrere Pl
 - Parameter als `name=wert`, getrennt durch Leerzeichen.
 - Groß-/Kleinschreibung ist egal, Anführungszeichen werden ignoriert.
 - Das Plugin arbeitet nur im Frontend und nur auf HTML-Seiten.
+- Steht der Platzhalter allein in einem Absatz (`<p>{rentalot_plus …}</p>`, so legt ihn der Editor an), entfernt das Plugin diesen Absatz, sobald die Ausgabe ein Block ist (Tabelle, `<div>` …). Tabellen in einem `<p>` wären ungültiges HTML. Steht der Platzhalter mitten im Text oder ist die Ausgabe nur Text, bleibt der Absatz erhalten.
 
 ---
 
