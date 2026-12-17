@@ -12,7 +12,7 @@ Ursprünglich entwickelt von **Les Arbres Design** (deren Website ist nicht mehr
 |---|---|
 | Joomla | 5.4 oder 6.x (ab Version 10.01) |
 | PHP | wie von der Joomla-Version gefordert (Joomla 6: PHP 8.3+) |
-| Komponente | [Rentalot Plus](https://github.com/SvenPausH/Rentalotplus) muss installiert sein |
+| Komponente | [Rentalot Plus](https://github.com/SvenPausH/Rentalotplus) muss installiert sein; für `view=prices` ab 22.07, für `table_class` ab 22.08, für `heading_level` ab 22.09 |
 
 Das Plugin enthält selbst kaum Logik. Die eigentliche Darstellung erledigt die Komponente in
 `administrator/components/com_rentalotplus/helpers/article_plugin.php` (Klasse `LARP_article_plugin_helper`).
@@ -197,16 +197,9 @@ Für die Fehlersuche kann in der Komponente die Trace-Funktion eingeschaltet wer
 
 ---
 
-## Entwicklung & Releases
+## Änderungen
 
-Releases werden per GitHub-Workflow (`.github/workflows/build.yml`) erzeugt:
-
-```bash
-git tag v10.01
-git push origin v10.01
-```
-
-Der Workflow schreibt die Version aus dem Tag ins Manifest, baut die ZIP-Datei und erstellt das Release mit den Commit-Nachrichten seit dem letzten Tag als Changelog.
+Alle Versionen und Änderungen stehen in der [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 
