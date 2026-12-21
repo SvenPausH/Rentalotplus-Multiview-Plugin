@@ -203,5 +203,5 @@ Alle Versionen und Änderungen stehen in der [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 
-GNU General Public License (GPL).
+GNU General Public License, Version 2 ([LICENSE](LICENSE)). Das ursprüngliche Plugin von Les Arbres Design steht unter der GPL v2; die Änderungen und Erweiterungen in diesem Repository stehen unter der GPL v2 oder (nach Wahl) einer späteren Version.
 Original © Les Arbres Design 2009–2023, Weiterentwicklung © SvenPausH.
